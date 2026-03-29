@@ -11,3 +11,19 @@ export function getPortalWebUrl(): string | null {
   if (!/^https?:\/\//i.test(u)) return null;
   return u;
 }
+
+/**
+ * Sitio web público (p. ej. página principal Servi-Net). Opcional.
+ * Si está definida, la sección "Web" de la app la muestra primero; si no, se usa el portal.
+ */
+export function getPublicSiteUrl(): string | null {
+  const u = process.env.EXPO_PUBLIC_SITE_URL?.trim();
+  if (!u) return null;
+  if (!/^https?:\/\//i.test(u)) return null;
+  return u;
+}
+
+/** URL que muestra la sección web al inicio: sitio público o, si no hay, portal. */
+export function getWebSectionUrl(): string | null {
+  return getPublicSiteUrl() ?? getPortalWebUrl();
+}

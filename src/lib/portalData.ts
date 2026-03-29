@@ -6,6 +6,10 @@ export type Cliente = {
   email: string | null;
   empresa: string | null;
   estado: string;
+  /** Alta en el sistema (Supabase). */
+  created_at?: string | null;
+  direccion?: string | null;
+  servicio_contratado?: string | null;
 };
 
 export type FacturaRow = {
@@ -35,6 +39,32 @@ export type CuentaCorrienteRow = {
   url: string;
   valor: number | null;
 };
+
+export type ClienteUpdatePayload = {
+  empresa?: string;
+  direccion?: string | null;
+  servicio_contratado?: string | null;
+};
+
+export async function updateClienteProfile(
+  supabase: SupabaseClient,
+  clienteId: string,
+  patch: ClienteUpdatePayload
+): Promise<{ data: Cliente | null; error: Error | null }> {
+  const { data, error } = await supabase
+    .from('clientes')
+    .update({
+      ...(patch.empresa !== undefined ? { empresa: patch.empresa } : {}),
+      ...(patch.direccion !== undefined ? { direccion: patch.direccion } : {}),
+      ...(patch.servicio_contratado !== undefined ? { servicio_contratado: patch.servicio_contratado } : {}),
+    })
+    .eq('id', clienteId)
+    .select()
+    .maybeSingle();
+
+  if (error) return { data: null, error: new Error(error.message) };
+  return { data: data as Cliente | null, error: null };
+}
 
 export async function getCliente(
   supabase: SupabaseClient,
@@ -214,6 +244,19 @@ export async function uploadComprobante(
       archivo_url: publicUrl,
     });
     if (insErr) throw insErr;
+  }
+}
+
+export function formatFechaDisplay(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleDateString('es-AR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  } catch {
+    return '—';
   }
 }
 

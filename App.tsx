@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -21,7 +21,7 @@ import {
   runNetworkDiagnostics,
   type NetDiagResult,
 } from './src/lib/supabase';
-import { ensureClienteForUser, type Cliente } from './src/lib/portalData';
+import { ensureClienteForUser, getCliente, type Cliente } from './src/lib/portalData';
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -104,6 +104,13 @@ export default function App() {
   const envStatus = getSupabaseEnvStatus();
   const supabase = getSupabaseClient();
 
+  const refreshCliente = useCallback(async () => {
+    const sb = getSupabaseClient();
+    if (!sb || !session) return;
+    const c = await getCliente(sb, session.user.id, session.user.email ?? undefined);
+    if (c) setCliente(c);
+  }, [session]);
+
   async function handleSignOut() {
     const sb = getSupabaseClient();
     if (!sb) return;
@@ -131,7 +138,14 @@ export default function App() {
     if (cliente.estado === 'pendiente') {
       return <PendingApproval empresa={cliente.empresa} onSignOut={handleSignOut} />;
     }
-    return <PortalDashboard supabase={supabase} cliente={cliente} onSignOut={handleSignOut} />;
+    return (
+      <PortalDashboard
+        supabase={supabase}
+        cliente={cliente}
+        onSignOut={handleSignOut}
+        onClienteUpdated={refreshCliente}
+      />
+    );
   }
 
   return (

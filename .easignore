@@ -1,0 +1,5 @@
+# Artefactos locales que no hacen falta en EAS y aumentan el zip
+dist/
+*.apk
+*.aab
+.expo/
